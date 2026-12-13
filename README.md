@@ -17,8 +17,12 @@ npm run dev
 curl localhost:3000/health
 ```
 
-`/health` returns `200` with `"status": "ok"` when Postgres and Redis are reachable, and `503` with
-`"status": "degraded"` when either is not.
+## Health endpoints
+
+- `GET /health/live`: `200` whenever the process can answer. Use it as a liveness probe.
+- `GET /health/ready`: `200` with `"status": "ok"` when Postgres and Redis are reachable, `503` with
+  `"status": "degraded"` when either is not. Use it as a readiness probe.
+- `GET /health`: same as `/health/ready`.
 
 ## Scripts
 

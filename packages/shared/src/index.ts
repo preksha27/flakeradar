@@ -7,3 +7,7 @@ export interface HealthResponse {
     redis: DependencyStatus;
   };
 }
+
+export interface LivenessResponse {
+  status: 'ok';
+}

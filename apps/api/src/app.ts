@@ -1,5 +1,9 @@
-import type { DependencyStatus, HealthResponse } from '@flakeradar/shared';
-import Fastify, { type FastifyServerOptions } from 'fastify';
+import type { DependencyStatus, HealthResponse, LivenessResponse } from '@flakeradar/shared';
+import Fastify, {
+  type FastifyReply,
+  type FastifyRequest,
+  type FastifyServerOptions,
+} from 'fastify';
 
 /** Each check resolves if the dependency is reachable and rejects if it is not. */
 export interface HealthChecks {
@@ -26,7 +30,7 @@ export function buildApp({ checks, logger = false }: AppOptions) {
     }
   }
 
-  app.get('/health', async (_request, reply) => {
+  async function readiness(_request: FastifyRequest, reply: FastifyReply) {
     const [postgres, redis] = await Promise.all([run('postgres'), run('redis')]);
     const healthy = postgres === 'up' && redis === 'up';
     const body: HealthResponse = {
@@ -34,7 +38,13 @@ export function buildApp({ checks, logger = false }: AppOptions) {
       checks: { postgres, redis },
     };
     return reply.code(healthy ? 200 : 503).send(body);
-  });
+  }
+
+  // Liveness: no dependency checks, because restarting the API cannot fix Postgres or Redis.
+  app.get('/health/live', (): LivenessResponse => ({ status: 'ok' }));
+  // Readiness: should this instance receive traffic?
+  app.get('/health/ready', readiness);
+  app.get('/health', readiness);
 
   return app;
 }

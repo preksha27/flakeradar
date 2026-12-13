@@ -1,19 +1,19 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildApp, type HealthChecks } from '../src/app.js';
 
 const up = () => Promise.resolve();
 const down = () => Promise.reject(new Error('connection refused'));
 
-describe('GET /health', () => {
+describe('health endpoints', () => {
   let app: ReturnType<typeof buildApp> | undefined;
 
   afterEach(async () => {
     await app?.close();
   });
 
-  async function getHealth(checks: HealthChecks) {
+  async function getHealth(checks: HealthChecks, url = '/health') {
     app = buildApp({ checks });
-    return app.inject({ method: 'GET', url: '/health' });
+    return app.inject({ method: 'GET', url });
   }
 
   it('returns 200 and ok when both dependencies are reachable', async () => {
@@ -31,5 +31,21 @@ describe('GET /health', () => {
 
     expect(response.statusCode).toBe(503);
     expect(response.json()).toMatchObject({ status: 'degraded', checks: { [failing]: 'down' } });
+  });
+
+  it('stays live without calling any dependency check', async () => {
+    const check = vi.fn(down);
+
+    const response = await getHealth({ postgres: check, redis: check }, '/health/live');
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({ status: 'ok' });
+    expect(check).not.toHaveBeenCalled();
+  });
+
+  it('is not ready when a dependency is unreachable', async () => {
+    const response = await getHealth({ postgres: up, redis: down }, '/health/ready');
+
+    expect(response.statusCode).toBe(503);
   });
 });
