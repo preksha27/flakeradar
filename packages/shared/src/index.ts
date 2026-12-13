@@ -25,3 +25,11 @@ export interface ErrorResponse {
     details?: ErrorDetail[];
   };
 }
+
+/** A user as the API returns it. It never includes the password hash. */
+export interface PublicUser {
+  id: string;
+  email: string;
+  createdAt: string;
+  updatedAt: string;
+}
