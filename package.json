@@ -15,11 +15,13 @@
     "typecheck": "npm run build -w @flakeradar/shared && npm run typecheck --workspaces",
     "lint": "npm run build -w @flakeradar/shared && eslint . && prettier --check .",
     "format": "prettier --write .",
-    "prepare": "husky && npm run build -w @flakeradar/shared"
+    "prepare": "husky && npm run build -w @flakeradar/shared",
+    "dev": "npm run build -w @flakeradar/shared && concurrently -k -n shared,api \"npm run dev -w @flakeradar/shared\" \"npm run dev -w @flakeradar/api\""
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.12",
+    "concurrently": "^10.1.0",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "husky": "^9.1.7",
