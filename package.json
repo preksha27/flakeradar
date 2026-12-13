@@ -14,15 +14,25 @@
     "build": "npm run build --workspaces",
     "typecheck": "npm run build -w @flakeradar/shared && npm run typecheck --workspaces",
     "lint": "npm run build -w @flakeradar/shared && eslint . && prettier --check .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "prepare": "husky && npm run build -w @flakeradar/shared"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.12",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
     "prettier": "^3.10.2",
     "typescript": "~6.0",
     "typescript-eslint": "^8.75.0"
+  },
+  "lint-staged": {
+    "*.{ts,js}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,yml,yaml}": "prettier --write"
   }
 }
