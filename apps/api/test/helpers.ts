@@ -24,5 +24,7 @@ export function buildTestApp({
   checks = { postgres: up, redis: up },
   users = createFakeUsers().repository,
 }: { checks?: HealthChecks; users?: UserRepository } = {}) {
-  return buildApp({ checks, users });
+  // A throwaway value that only signs tokens inside tests.
+  const jwt = { secret: 'test-only-secret-that-is-32-chars-long', expiresIn: '15m' };
+  return buildApp({ checks, users, jwt });
 }

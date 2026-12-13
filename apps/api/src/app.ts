@@ -1,3 +1,4 @@
+import fastifyJwt from '@fastify/jwt';
 import type { DependencyStatus, HealthResponse, LivenessResponse } from '@flakeradar/shared';
 import Fastify, {
   type FastifyReply,
@@ -17,12 +18,14 @@ export interface HealthChecks {
 interface AppOptions {
   checks: HealthChecks;
   users: UserRepository;
+  jwt: { secret: string; expiresIn: string };
   logger?: FastifyServerOptions['logger'];
 }
 
-export function buildApp({ checks, users, logger = false }: AppOptions) {
+export function buildApp({ checks, users, jwt, logger = false }: AppOptions) {
   const app = Fastify({ logger });
   registerErrorHandling(app);
+  app.register(fastifyJwt, { secret: jwt.secret, sign: { expiresIn: jwt.expiresIn } });
   app.register(authRoutes, { users });
 
   async function run(name: keyof HealthChecks): Promise<DependencyStatus> {

@@ -22,6 +22,7 @@ const redis = new Redis(config.REDIS_URL, {
 const app = buildApp({
   logger: true,
   users: createPgUserRepository(pool),
+  jwt: { secret: config.JWT_SECRET, expiresIn: config.JWT_EXPIRES_IN },
   checks: {
     postgres: () => pool.query('SELECT 1'),
     redis: () => redis.ping(),
