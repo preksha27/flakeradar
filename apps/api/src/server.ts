@@ -2,6 +2,7 @@ import { Redis } from 'ioredis';
 import pg from 'pg';
 import { buildApp } from './app.js';
 import { loadConfig } from './config.js';
+import { createPgUserRepository } from './users.js';
 
 // Give up after 2s so /health answers quickly instead of hanging.
 const TIMEOUT_MS = 2000;
@@ -20,6 +21,8 @@ const redis = new Redis(config.REDIS_URL, {
 
 const app = buildApp({
   logger: true,
+  users: createPgUserRepository(pool),
+  jwt: { secret: config.JWT_SECRET, expiresIn: config.JWT_EXPIRES_IN },
   checks: {
     postgres: () => pool.query('SELECT 1'),
     redis: () => redis.ping(),

@@ -1,9 +1,13 @@
+import fastifyJwt from '@fastify/jwt';
 import type { DependencyStatus, HealthResponse, LivenessResponse } from '@flakeradar/shared';
 import Fastify, {
   type FastifyReply,
   type FastifyRequest,
   type FastifyServerOptions,
 } from 'fastify';
+import { authRoutes } from './auth.js';
+import { registerErrorHandling } from './errors.js';
+import type { UserRepository } from './users.js';
 
 /** Each check resolves if the dependency is reachable and rejects if it is not. */
 export interface HealthChecks {
@@ -13,11 +17,16 @@ export interface HealthChecks {
 
 interface AppOptions {
   checks: HealthChecks;
+  users: UserRepository;
+  jwt: { secret: string; expiresIn: string };
   logger?: FastifyServerOptions['logger'];
 }
 
-export function buildApp({ checks, logger = false }: AppOptions) {
+export function buildApp({ checks, users, jwt, logger = false }: AppOptions) {
   const app = Fastify({ logger });
+  registerErrorHandling(app);
+  app.register(fastifyJwt, { secret: jwt.secret, sign: { expiresIn: jwt.expiresIn } });
+  app.register(authRoutes, { users });
 
   async function run(name: keyof HealthChecks): Promise<DependencyStatus> {
     try {

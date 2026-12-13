@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { buildApp, type HealthChecks } from '../src/app.js';
+import type { buildApp, HealthChecks } from '../src/app.js';
+import { buildTestApp } from './helpers.js';
 
 const up = () => Promise.resolve();
 const down = () => Promise.reject(new Error('connection refused'));
@@ -12,7 +13,7 @@ describe('health endpoints', () => {
   });
 
   async function getHealth(checks: HealthChecks, url = '/health') {
-    app = buildApp({ checks });
+    app = buildTestApp({ checks });
     return app.inject({ method: 'GET', url });
   }
 

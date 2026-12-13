@@ -10,12 +10,32 @@ A monorepo with a Fastify API (`apps/api`) and shared code (`packages/shared`).
 ## Getting started
 
 ```sh
-cp .env.example .env   # once, then adjust if you like
+cp .env.example .env   # once, then set JWT_SECRET (openssl rand -base64 48)
 docker compose up -d
 npm install
+npm run migrate        # creates or updates the database tables
 npm run dev
 curl localhost:3000/health
 ```
+
+## Auth endpoints
+
+Both take JSON with `email` and `password`.
+
+- `POST /auth/register`: `201` with the user. `409` if the email is taken. Passwords are 8 to 128
+  characters and stored as argon2id hashes.
+- `POST /auth/login`: `200` with a `token` (a JWT that expires after `JWT_EXPIRES_IN`). `401` for an
+  unknown email or a wrong password.
+
+Every error has this shape; `details` appears on validation errors:
+
+```json
+{ "error": { "code": "VALIDATION_ERROR", "message": "Invalid request body", "details": [] } }
+```
+
+The `/health` endpoints are status reports, so their `503` keeps the `status` and `checks` shape.
+
+Migrations are SQL files in `apps/api/migrations`, run by node-pg-migrate.
 
 ## Health endpoints
 
