@@ -44,3 +44,23 @@ are invalid. See `.env.example` for the variables.
 
 A pre-commit hook lints and formats staged files. Stop the services with `docker compose down`; add
 `-v` to also delete their data.
+
+## Continuous integration
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every pull request and on pushes to
+`main`: `npm ci`, lint, typecheck, test and build. A newer run cancels an outdated one.
+
+## Branch protection
+
+Set in GitHub under **Settings > Branches > Add classic branch protection rule**. On the free plan
+this is only enforced for public repositories.
+
+| Setting                                                                | Why                                              |
+| ---------------------------------------------------------------------- | ------------------------------------------------ |
+| Branch name pattern: `main`                                            | Applies the rule to `main`                       |
+| Require a pull request before merging (required approvals off if solo) | Every change is visible and checked before merge |
+| Require status checks to pass: `CI`                                    | Broken code cannot be merged                     |
+| Require branches to be up to date before merging                       | CI tests your change together with latest `main` |
+| Do not allow bypassing the above settings                              | The rules apply to admins, including you         |
+| Leave "Allow force pushes" off                                         | Shared history cannot be rewritten or lost       |
+| Leave "Allow deletions" off                                            | `main` cannot be deleted by accident             |
