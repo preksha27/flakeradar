@@ -4,6 +4,7 @@ import Fastify, {
   type FastifyRequest,
   type FastifyServerOptions,
 } from 'fastify';
+import { registerErrorHandling } from './errors.js';
 
 /** Each check resolves if the dependency is reachable and rejects if it is not. */
 export interface HealthChecks {
@@ -18,6 +19,7 @@ interface AppOptions {
 
 export function buildApp({ checks, logger = false }: AppOptions) {
   const app = Fastify({ logger });
+  registerErrorHandling(app);
 
   async function run(name: keyof HealthChecks): Promise<DependencyStatus> {
     try {

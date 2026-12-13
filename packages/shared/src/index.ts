@@ -11,3 +11,17 @@ export interface HealthResponse {
 export interface LivenessResponse {
   status: 'ok';
 }
+
+export interface ErrorDetail {
+  path: string;
+  message: string;
+}
+
+/** The shape of every error the API returns. */
+export interface ErrorResponse {
+  error: {
+    code: string;
+    message: string;
+    details?: ErrorDetail[];
+  };
+}
